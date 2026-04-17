@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Integral School | Live Admission System (Firebase)</title>
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <!-- SheetJS for Excel Export -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1"></script>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #eef2f9 0%, #dce5f0 100%);
+            padding: 30px 24px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1500px;
+            margin: 0 auto;
+        }
+
+        /* ---------- HERO HEADER (BOLD, UNIQUE) ---------- */
+        .hero-header {
+            background: linear-gradient(135deg, #022b3a, #1f7a8c);
+            border-radius: 48px;
+            padding: 1.8rem 2rem;
+            margin-bottom: 1.8rem;
+            box-shadow: 0 25px 35px -12px rgba(0, 0, 0, 0.3);
+            border-bottom: 4px solid #ffb74d;
+            text-align: center;
+        }
+        .school-name-giant {
+            font-size: 2.6rem;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            background: linear-gradient(120deg, #FFE6B0, #FFB347, #FFD966);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.2);
+            margin-bottom: 0.5rem;
+        }
+        .online-admission-badge {
+            font-size: 1.9rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #FF416C, #FF4B2B);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 10px rgba(255,75,43,0.3);
+            margin: 0.25rem 0 0.5rem 0;
+            display: inline-block;
+            border-bottom: 3px dashed #FFB74D;
+            padding-bottom: 5px;
+        }
+        .school-tagline {
+            color: #FFE0A3;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+
+        /* ---------- DIRECTOR ATTRACTIVE CARD ---------- */
+        .director-card {
+            background: linear-gradient(115deg, #fff7e8, #fff2df);
+            border-radius: 32px;
+            padding: 0.8rem 1.5rem;
+            margin: 1rem 0 0.5rem 0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            align-items: center;
+            box-shadow: 0 12px 20px -8px rgba(0,0,0,0.15);
+            border-left: 8px solid #f4a261;
+            border-right: 8px solid #f4a261;
+        }
+        .director-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            color: #2c5a2e;
+            background: rgba(255,215,130,0.3);
+            padding: 8px 18px;
+            border-radius: 60px;
+            backdrop-filter: blur(2px);
+            font-size: 0.95rem;
+        }
+        .director-item i {
+            font-size: 1.4rem;
+            color: #e67e22;
+        }
+        .director-item a, .director-item span {
+            color: #1f4662;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .director-item a:hover {
+            color: #e67e22;
+            text-decoration: underline;
+        }
+
+        /* Card styles */
+        .card {
+            background: rgba(255,255,255,0.98);
+            border-radius: 40px;
+            box-shadow: 0 30px 45px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+        .card-inner {
+            padding: 2rem 2.2rem;
+        }
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #0b4f6c;
+            border-left: 6px solid #f4a261;
+            padding-left: 1rem;
+            margin-bottom: 1.8rem;
+        }
+        .section-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            background: #eef2fc;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0.4rem 1.6rem;
+            border-radius: 40px;
+            color: #1f6392;
+            margin: 1.2rem 0 1.2rem 0;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+            gap: 1.6rem 2rem;
+            margin-bottom: 1.5rem;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .input-group label {
+            font-weight: 700;
+            color: #1f4662;
+            font-size: 0.9rem;
+        }
+        .required-star {
+            color: #e53e3e;
+        }
+        input, select, textarea {
+            padding: 12px 16px;
+            border: 1.5px solid #dce3ec;
+            border-radius: 28px;
+            font-size: 0.95rem;
+            transition: 0.2s;
+            background: #fefefe;
+            width: 100%;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: #f4a261;
+            box-shadow: 0 0 0 3px rgba(244,162,97,0.2);
+            outline: none;
+        }
+        .dob-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .photo-upload-area {
+            background: #faf9fe;
+            border-radius: 28px;
+            padding: 0.8rem 1rem;
+            border: 1px dashed #c0d0e2;
+        }
+        .preview-img {
+            margin-top: 12px;
+            max-width: 100px;
+            max-height: 100px;
+            border-radius: 14px;
+            border: 2px solid #e2e8f0;
+            object-fit: cover;
+        }
+        .btn-submit, .btn-primary {
+            background: linear-gradient(105deg, #0f6b3a, #1f9e55);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 1.05rem;
+            font-weight: 800;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+            width: 100%;
+            margin-top: 20px;
+        }
+        .btn-primary {
+            background: linear-gradient(105deg, #1a5f7a, #2c8faf);
+        }
+        .btn-outline-sm {
+            background: transparent;
+            border: 2px solid #1f7a8c;
+            color: #1f7a8c;
+            font-weight: bold;
+            padding: 6px 18px;
+            border-radius: 40px;
+            cursor: pointer;
+        }
+        .whatsapp-btn {
+            background: #25D366;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 5px 12px;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+        }
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+        .modal-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+        .modal-content {
+            background: white;
+            max-width: 550px;
+            width: 90%;
+            border-radius: 48px;
+            padding: 2rem 2rem 1.8rem;
+            text-align: center;
+            box-shadow: 0 30px 40px rgba(0,0,0,0.3);
+            animation: fadeInUp 0.3s ease;
+        }
+        @keyframes fadeInUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .modal-content i {
+            font-size: 3.5rem;
+            color: #1f8a4c;
+            margin-bottom: 1rem;
+        }
+        .modal-content p {
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #1e2f3a;
+            margin: 1rem 0;
+        }
+        .btn-ok {
+            background: #1f7a8c;
+            color: white;
+            border: none;
+            border-radius: 60px;
+            padding: 10px 30px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        /* teacher panel */
+        .teacher-panel-title {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1f4662, #2c8cbb);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .admin-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin: 1rem 0 1.5rem;
+            gap: 15px;
+        }
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 28px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        th, td {
+            padding: 14px 8px;
+            text-align: left;
+            border-bottom: 1px solid #e4edf5;
+        }
+        th {
+            background: #eef3fc;
+            color: #0b4f6c;
+            font-weight: 800;
+        }
+        .delete-btn {
+            background: #dc2626;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 5px 12px;
+            cursor: pointer;
+        }
+        .login-box {
+            max-width: 480px;
+            margin: 1.5rem auto;
+            background: #f9fbfe;
+            padding: 2rem;
+            border-radius: 48px;
+            text-align: center;
+        }
+        @media (max-width: 700px) {
+            .card-inner { padding: 1.5rem; }
+            .school-name-giant { font-size: 1.7rem; }
+            .online-admission-badge { font-size: 1.3rem; }
+            .director-card { flex-direction: column; align-items: stretch; gap: 12px; }
+        }
+        .readonly-field {
+            background-color: #eef2f7;
+        }
+        .pin-hint {
+            font-size: 0.7rem;
+            color: #f4a261;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- 🏆 BOLD SCHOOL HEADER -->
+    <div class="hero-header">
+        <div class="school-name-giant">🏫 INTEGRAL SCHOOL PAHLAM SB PUR SAHARSA</div>
+        <div class="online-admission-badge">✨ ONLINE ADMISSION FORM ✨</div>
+        <div class="school-tagline">📖 शिक्षा ही संस्कार | Quality Education & Character Building</div>
+    </div>
+
+    <!-- 🟡 DIRECTOR ATTRACTIVE SEPARATE BOX -->
+    <div class="director-card">
+        <div class="director-item"><i class="fas fa-user-tie"></i> <span>Director: Md Tariq Anwar</span></div>
+        <div class="director-item"><i class="fas fa-phone-alt"></i> <a href="tel:08757298271">087572 98271</a></div>
+        <div class="director-item"><i class="fas fa-envelope"></i> <a href="mailto:seraj52.sab@gmail.com">seraj52.sab@gmail.com</a></div>
+    </div>
+
+    <!-- ==================== STUDENT SECTION ==================== -->
+    <div id="studentSection">
+        <div class="card">
+            <div class="card-inner">
+                <div class="toggle-link" style="text-align:right; margin-bottom:1rem;">
+                    <button id="gotoTeacherBtn" class="btn-outline-sm"><i class="fas fa-chalkboard-user"></i> 🔐 Teacher Login</button>
+                </div>
+                <h2><i class="fas fa-user-edit"></i> Student Admission Form</h2>
+                
+                <div class="section-title"><i class="fas fa-user-graduate"></i> 👨‍🎓 Student Details</div>
+                <div class="form-grid">
+                    <div class="input-group"><label>Full Name <span class="required-star">*</span></label><input type="text" id="studentName" placeholder="Enter student's full name"></div>
+                    <div class="input-group">
+                        <label>Date of Birth <span class="required-star">*</span></label>
+                        <div class="dob-group">
+                            <select id="dobDay"><option>Day</option></select>
+                            <select id="dobMonth"><option>Month</option></select>
+                            <select id="dobYear"><option>Year</option></select>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fas fa-phone-alt"></i> Student / Parent Mobile <span class="required-star">*</span></label>
+                        <input type="tel" id="globalMobileNumber" placeholder="10-digit mobile number" maxlength="10">
+                    </div>
+                    <div class="input-group"><label>Nationality <span class="required-star">*</span></label><input type="text" id="nationality" placeholder="e.g. Indian"></div>
+                    <div class="input-group"><label>Religion <span class="required-star">*</span></label><input type="text" id="religion" placeholder="e.g. Hindu, Muslim, Sikh"></div>
+                </div>
+
+                <div class="section-title"><i class="fas fa-heart"></i> 👨‍👩‍👧 Parents / Guardian Details</div>
+                <div class="form-grid">
+                    <div class="input-group"><label>Father's Name <span class="required-star">*</span></label><input type="text" id="fatherName" placeholder="Father's full name"></div>
+                    <div class="input-group"><label>Father's Occupation</label><input type="text" id="fatherOcc" placeholder="e.g. Engineer"></div>
+                    <div class="input-group"><label>Father's Education</label><input type="text" id="fatherEdu" placeholder="Highest qualification"></div>
+                    <div class="input-group"><label>Mother's Name <span class="required-star">*</span></label><input type="text" id="motherName" placeholder="Mother's full name"></div>
+                    <div class="input-group"><label>Mother's Occupation</label><input type="text" id="motherOcc" placeholder="Occupation"></div>
+                    <div class="input-group"><label>Mother's Education</label><input type="text" id="motherEdu" placeholder="Education"></div>
+                </div>
+
+                <div class="section-title"><i class="fas fa-map-marker-alt"></i> 🏠 Residential Address (with Pincode)</div>
+                <div class="form-grid"><div class="input-group"><textarea id="address" rows="2" placeholder="House No., Street, City, State, PINCODE (6 digits)"></textarea><div class="pin-hint"><i class="fas fa-location-dot"></i> 📌 Please include 6-digit Pincode</div></div></div>
+
+                <div class="section-title"><i class="fas fa-graduation-cap"></i> 🎓 Admission For</div>
+                <div class="form-grid">
+                    <div class="input-group"><label>Applying Class <span class="required-star">*</span></label><select id="applyingClass"><option value="">-- Select Class --</option><option>Nursery</option><option>LKG</option><option>UKG</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div>
+                    <div class="input-group"><label>Admission Number (Auto)</label><input type="text" id="admissionNumber" readonly class="readonly-field"></div>
+                </div>
+
+                <div class="section-title"><i class="fas fa-camera-retro"></i> 🖼️ Passport Size Photo</div>
+                <div class="photo-upload-area">
+                    <div class="input-group"><label><i class="fas fa-image"></i> Upload Student Passport Size Photo <span class="required-star">*</span></label><input type="file" id="photoUpload" accept="image/jpeg,image/png"><div class="pin-hint">📸 Only JPG / PNG | Max 2MB | Passport size</div></div>
+                    <div id="photoPreview" style="margin-top:12px;"></div>
+                </div>
+                <button id="submitBtn" class="btn-submit"><i class="fas fa-save"></i> Submit Admission Form</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TEACHER SECTION ==================== -->
+    <div id="teacherSection" style="display: none;">
+        <div class="card">
+            <div class="card-inner">
+                <div class="toggle-link" style="text-align:right;"><button id="backToStudentBtn" class="btn-outline-sm"><i class="fas fa-arrow-left"></i> Back to Student Form</button></div>
+                <div id="loginContainer">
+                    <div class="login-box">
+                        <i class="fas fa-chalkboard-user" style="font-size: 3rem; color:#f4a261;"></i>
+                        <h3>Teacher / Admin Access</h3>
+                        <div class="input-group"><label>Login ID</label><input type="text" id="loginId" autocomplete="off"></div>
+                        <div class="input-group"><label>Password</label><input type="password" id="loginPassword" autocomplete="off"></div>
+                        <button id="doLoginBtn" class="btn-primary">Login to Dashboard</button>
+                        <div id="loginError" style="color:#c7254e; margin-top:1rem;"></div>
+                    </div>
+                </div>
+                <div id="adminDashboard" style="display: none;">
+                    <div class="admin-header">
+                        <div><div class="teacher-panel-title"><i class="fas fa-database"></i> All Student Records (Live)</div><p style="color:#2c5a74;">🔒 Real-time Cloud Data – WhatsApp & Manage</p></div>
+                        <div style="display:flex; gap:10px;"><button id="exportExcelBtn" class="btn-primary" style="background:#2c6e2f;"><i class="fas fa-file-excel"></i> Export Excel</button><button id="logoutTeacherBtn" style="background:#b91c1c; color:white; border:none; border-radius:40px; padding:8px 22px;">Logout</button></div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table id="entriesTable"><thead><tr><th>Adm No.</th><th>Student</th><th>DOB</th><th>Class</th><th>Father</th><th>Mother</th><th>Mobile</th><th>Photo</th><th>WhatsApp</th><th>Action</th></thead><tbody id="tableBody"><td><td colspan="10">Loading data from cloud...</td></tr></tbody></table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for Thank You Message -->
+<div id="thankyouModal" class="modal-overlay">
+    <div class="modal-content">
+        <i class="fas fa-check-circle"></i>
+        <p><strong>Thank you for choosing Integral School Pahlam SB Pur Saharsa.</strong><br><br>
+        We sincerely appreciate your trust in us.<br>
+        We are committed to providing quality education and a bright future for your child.<br>
+        Our school will always strive to support your child’s growth, learning, and overall development.</p>
+        <button id="modalOkBtn" class="btn-ok">OK</button>
+    </div>
+</div>
+
+<script>
+    // ------------------- FIREBASE CONFIGURATION (LIVE DATABASE) -------------------
+    const firebaseConfig = {
+        apiKey: "AIzaSyBEK0poHu8M-RTG6e2eaMb0g58uvY32VX4",
+        authDomain: "history-test-52a70.firebaseapp.com",
+        databaseURL: "https://history-test-52a70-default-rtdb.firebaseio.com",
+        projectId: "history-test-52a70",
+        storageBucket: "history-test-52a70.firebasestorage.app",
+        messagingSenderId: "909352882970",
+        appId: "1:904458601300:web:9c387ff0d4226ad2b47ec1"
+    };
+    
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const database = firebase.database();
+    const admissionsRef = database.ref('admissions');
+    
+    // Global array to store submissions (synced with Firebase)
+    let submissions = [];
+    let teacherLoggedIn = false;
+    
+    // Helper: generate admission number based on current count (live)
+    function generateAdmissionNumber() {
+        const year = new Date().getFullYear();
+        const nextId = submissions.length + 1;
+        return `INT/${year}/${String(nextId).padStart(4,'0')}`;
+    }
+    
+    function updateAdmissionNumberPreview() {
+        const admField = document.getElementById("admissionNumber");
+        if(admField) admField.value = generateAdmissionNumber();
+    }
+    
+    // Populate DOB dropdowns
+    function populateDOB() {
+        const daySel = document.getElementById("dobDay"); 
+        for(let i=1;i<=31;i++){let opt=document.createElement("option"); opt.value=i; opt.text=i; daySel.appendChild(opt);}
+        const monthSel = document.getElementById("dobMonth"); 
+        const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+        months.forEach((m,idx)=>{let opt=document.createElement("option"); opt.value=idx+1; opt.text=m; monthSel.appendChild(opt);});
+        const yearSel = document.getElementById("dobYear"); 
+        for(let y=2000;y<=2025;y++){let opt=document.createElement("option"); opt.value=y; opt.text=y; yearSel.appendChild(opt);}
+    }
+    
+    // Validate student form
+    function validateStudentForm() {
+        const required = ["studentName","nationality","religion","fatherName","motherName","address"];
+        for(let id of required) if(!document.getElementById(id).value.trim()) { alert(`Please fill ${id}`); return false; }
+        const mobile = document.getElementById("globalMobileNumber").value.trim();
+        if(!/^\d{10}$/.test(mobile)) { alert("Valid 10-digit mobile required"); return false; }
+        if(!document.getElementById("applyingClass").value) { alert("Select class"); return false; }
+        const day = document.getElementById("dobDay").value, month = document.getElementById("dobMonth").value, year = document.getElementById("dobYear").value;
+        if(!day || !month || !year) { alert("Complete Date of Birth"); return false; }
+        const photo = document.getElementById("photoUpload").files[0];
+        if(!photo) { alert("Upload passport size photo"); return false; }
+        if(!photo.type.match("image/jpeg") && !photo.type.match("image/png")) { alert("Only JPG/PNG"); return false; }
+        if(photo.size > 2*1024*1024) { alert("Max 2MB"); return false; }
+        return true;
+    }
+    
+    function getBase64(file) {
+        return new Promise((resolve,reject)=>{
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+        });
+    }
+    
+    // Show thank you modal with confetti, then reload on OK (no auto redirect)
+    function showThankYouModal() {
+        const modal = document.getElementById("thankyouModal");
+        modal.classList.add("active");
+        canvasConfetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#1f8a4c', '#f4a261', '#ffd966'] });
+        const okBtn = document.getElementById("modalOkBtn");
+        // Remove old listeners and add fresh one to reload page
+        const newOkBtn = okBtn.cloneNode(true);
+        okBtn.parentNode.replaceChild(newOkBtn, okBtn);
+        newOkBtn.addEventListener("click", () => {
+            modal.classList.remove("active");
+            window.location.reload();  // fresh home page after submission
+        });
+    }
+    
+    // Submit handler: push data to Firebase
+    async function handleFormSubmit() {
+        if(!validateStudentForm()) return;
+        
+        const mobile = document.getElementById("globalMobileNumber").value.trim();
+        const studentName = document.getElementById("studentName").value.trim();
+        const day = document.getElementById("dobDay").value;
+        const monthName = document.getElementById("dobMonth").options[document.getElementById("dobMonth").selectedIndex]?.text;
+        const year = document.getElementById("dobYear").value;
+        const dobFull = `${day} ${monthName} ${year}`;
+        const nationality = document.getElementById("nationality").value.trim();
+        const religion = document.getElementById("religion").value.trim();
+        const fatherName = document.getElementById("fatherName").value.trim();
+        const fatherOcc = document.getElementById("fatherOcc").value.trim();
+        const fatherEdu = document.getElementById("fatherEdu").value.trim();
+        const motherName = document.getElementById("motherName").value.trim();
+        const motherOcc = document.getElementById("motherOcc").value.trim();
+        const motherEdu = document.getElementById("motherEdu").value.trim();
+        const address = document.getElementById("address").value.trim();
+        const applyingClass = document.getElementById("applyingClass").value;
+        const admissionNumber = document.getElementById("admissionNumber").value;
+        const photoFile = document.getElementById("photoUpload").files[0];
+        let photoBase64 = await getBase64(photoFile);
+        
+        const newSubmission = {
+            admissionNumber, studentName, dob: dobFull, nationality, religion,
+            fatherName, fatherOcc, fatherEdu, motherName, motherOcc, motherEdu,
+            address, classApplying: applyingClass, mobile, photoData: photoBase64,
+            timestamp: Date.now()
+        };
+        
+        // Push to Firebase Realtime Database
+        try {
+            await admissionsRef.push(newSubmission);
+            // Reset form fields after successful upload
+            document.getElementById("studentName").value = "";
+            document.getElementById("dobDay").value = ""; document.getElementById("dobMonth").value = ""; document.getElementById("dobYear").value = "";
+            document.getElementById("nationality").value = ""; document.getElementById("religion").value = "";
+            document.getElementById("fatherName").value = ""; document.getElementById("fatherOcc").value = ""; document.getElementById("fatherEdu").value = "";
+            document.getElementById("motherName").value = ""; document.getElementById("motherOcc").value = ""; document.getElementById("motherEdu").value = "";
+            document.getElementById("address").value = ""; document.getElementById("applyingClass").value = "";
+            document.getElementById("photoUpload").value = ""; document.getElementById("photoPreview").innerHTML = "";
+            document.getElementById("globalMobileNumber").value = "";
+            updateAdmissionNumberPreview();
+            showThankYouModal();
+        } catch(error) {
+            alert("Error saving data: " + error.message);
+        }
+    }
+    
+    // Render teacher table from submissions array
+    function renderAdminTable() {
+        const tbody = document.getElementById("tableBody");
+        if(!submissions.length) {
+            tbody.innerHTML = '<tr><td colspan="10">No student records found in cloud</td></tr>';
+            return;
+        }
+        let html = "";
+        submissions.forEach((sub, idx) => {
+            const photoHtml = sub.photoData ? `<img src="${sub.photoData}" style="width:48px; height:48px; border-radius:12px; object-fit:cover;">` : "📷";
+            const whatsappMsg = `Integral School Pahlam SB Pur Saharsa%0A%0ADear Parent/Guardian,%0AThank you for applying for admission to our school.%0A%0AStudent Name: ${encodeURIComponent(sub.studentName)}%0AAdmission No.: ${encodeURIComponent(sub.admissionNumber)}%0AClass Applied: ${encodeURIComponent(sub.classApplying)}%0A%0AWe kindly request you to visit the school within the next 2–3 days to complete the admission process and necessary formalities.%0A%0AIf you have any questions, feel free to contact us.%0A%0ARegards,%0AIntegral School Pahlam SB Pur Saharsa%0A%0Aइंटीग्रल स्कूल पहलाम SB पुर सहरसा%0A%0Aआदरणीय अभिभावक,%0Aहमारे विद्यालय में प्रवेश के लिए आवेदन करने हेतु धन्यवाद।%0A%0Aछात्र का नाम: ${encodeURIComponent(sub.studentName)}%0Aप्रवेश संख्या: ${encodeURIComponent(sub.admissionNumber)}%0Aकक्षा: ${encodeURIComponent(sub.classApplying)}%0A%0Aकृपया प्रवेश प्रक्रिया पूर्ण करने हेतु 2–3 दिनों के भीतर विद्यालय पधारें।%0A%0Aधन्यवाद।%0Aइंटीग्रल स्कूल पहलाम SB पुर सहरसा`;
+            const whatsappLink = `https://wa.me/${sub.mobile}?text=${whatsappMsg}`;
+            html += `<tr>
+                        <td>${escapeHtml(sub.admissionNumber)}</td>
+                        <td>${escapeHtml(sub.studentName)}</td>
+                        <td>${escapeHtml(sub.dob)}</td>
+                        <td>${escapeHtml(sub.classApplying)}</td>
+                        <td>${escapeHtml(sub.fatherName)}</td>
+                        <td>${escapeHtml(sub.motherName)}</td>
+                        <td>${escapeHtml(sub.mobile)}</td>
+                        <td>${photoHtml}</td>
+                        <td><a href="${whatsappLink}" target="_blank" class="whatsapp-btn"><i class="fab fa-whatsapp"></i> Message</a></td>
+                        <td><button class="delete-btn" data-idx="${idx}"><i class="fas fa-trash-alt"></i> Del</button></td>
+                      </tr>`;
+        });
+        tbody.innerHTML = html;
+        // Attach delete events (delete from Firebase using the original key)
+        document.querySelectorAll(".delete-btn").forEach(btn => {
+            btn.addEventListener("click", async (e) => {
+                const idx = parseInt(btn.getAttribute("data-idx"));
+                const item = submissions[idx];
+                if(!item || !item.firebaseKey) { alert("Cannot delete: missing key"); return; }
+                if(confirm("Delete this record permanently from cloud?")) {
+                    try {
+                        await database.ref(`admissions/${item.firebaseKey}`).remove();
+                        // Data will be removed from Firebase and then onValue will update the UI
+                    } catch(err) { alert("Delete failed: "+err.message); }
+                }
+            });
+        });
+    }
+    
+    function escapeHtml(str) { if(!str) return ""; return str.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+    
+    // Export to Excel from current submissions
+    function exportToExcel() {
+        if(!submissions.length) { alert("No data to export"); return; }
+        const exportData = submissions.map(sub => ({
+            "Admission Number": sub.admissionNumber, "Student Name": sub.studentName, "Date of Birth": sub.dob, "Nationality": sub.nationality, "Religion": sub.religion,
+            "Father's Name": sub.fatherName, "Father's Occupation": sub.fatherOcc, "Father's Education": sub.fatherEdu, "Mother's Name": sub.motherName,
+            "Mother's Occupation": sub.motherOcc, "Mother's Education": sub.motherEdu, "Full Address (with Pincode)": sub.address, "Applying Class": sub.classApplying,
+            "Mobile Number": sub.mobile, "Photo Status": (sub.photoData ? "Photo Attached" : "No Photo"), "Submission Time": new Date(sub.timestamp).toLocaleString()
+        }));
+        const ws = XLSX.utils.json_to_sheet(exportData);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Admissions");
+        XLSX.writeFile(wb, `Integral_Admissions_${new Date().toISOString().slice(0,19)}.xlsx`);
+    }
+    
+    // Listen to Firebase for real-time updates
+    function listenToFirebase() {
+        admissionsRef.on('value', (snapshot) => {
+            const data = snapshot.val();
+            const newSubmissions = [];
+            if(data) {
+                Object.keys(data).forEach(key => {
+                    const entry = data[key];
+                    entry.firebaseKey = key;  // store key for deletion
+                    newSubmissions.push(entry);
+                });
+                // Sort by timestamp (newest last? or keep as is)
+                newSubmissions.sort((a,b) => (a.timestamp || 0) - (b.timestamp || 0));
+            }
+            submissions = newSubmissions;
+            updateAdmissionNumberPreview();   // refresh admission number based on live count
+            if(isTeacherLoggedIn()) renderAdminTable();
+        });
+    }
+    
+    // Teacher login state management
+    function isTeacherLoggedIn() { return teacherLoggedIn; }
+    function setTeacherLogin(state) {
+        teacherLoggedIn = state;
+        if(state) {
+            document.getElementById("loginContainer").style.display = "none";
+            document.getElementById("adminDashboard").style.display = "block";
+            renderAdminTable();
+        } else {
+            document.getElementById("loginContainer").style.display = "block";
+            document.getElementById("adminDashboard").style.display = "none";
+        }
+    }
+    
+    // Event listeners for teacher panel
+    document.getElementById("gotoTeacherBtn").onclick = () => { 
+        document.getElementById("studentSection").style.display = "none"; 
+        document.getElementById("teacherSection").style.display = "block"; 
+        setTeacherLogin(false);
+    };
+    document.getElementById("backToStudentBtn").onclick = () => { 
+        document.getElementById("teacherSection").style.display = "none"; 
+        document.getElementById("studentSection").style.display = "block"; 
+    };
+    document.getElementById("doLoginBtn").onclick = () => { 
+        const id = document.getElementById("loginId").value.trim(); 
+        const pwd = document.getElementById("loginPassword").value.trim(); 
+        if(id === "Integral" && pwd === "srj@228855") setTeacherLogin(true); 
+        else document.getElementById("loginError").innerText = "❌ Invalid credentials"; 
+    };
+    document.getElementById("logoutTeacherBtn").onclick = () => { 
+        setTeacherLogin(false); 
+        document.getElementById("teacherSection").style.display = "none"; 
+        document.getElementById("studentSection").style.display = "block"; 
+    };
+    document.getElementById("exportExcelBtn").onclick = exportToExcel;
+    document.getElementById("submitBtn").addEventListener("click", handleFormSubmit);
+    
+    // Photo preview
+    document.getElementById("photoUpload").addEventListener("change", function(e) {
+        const file = e.target.files[0];
+        const previewDiv = document.getElementById("photoPreview");
+        if(file && (file.type === "image/jpeg" || file.type === "image/png")) {
+            const reader = new FileReader();
+            reader.onload = ev => { previewDiv.innerHTML = `<img src="${ev.target.result}" class="preview-img" alt="Passport Preview"> <span style="font-size:12px;">✔️ Passport size uploaded</span>`; };
+            reader.readAsDataURL(file);
+        } else previewDiv.innerHTML = "<span style='color:#b91c1c;'>Invalid format</span>";
+    });
+    
+    // Initialization
+    populateDOB();
+    listenToFirebase();   // start real-time listener
+</script>
+</body>
+</html>
